@@ -1,0 +1,9 @@
+Sources I used to do Assignment:
+
+1. https://www.kaggle.com/code/farzadnekouei/cifar-10-image-classification-with-cnn#Step-5-%7C-Training-the-CNN-Model
+2. https://colab.research.google.com/github/trekhleb/machine-learning-experiments/blob/master/experiments/text_generation_shakespeare_rnn/text_generation_shakespeare_rnn.ipynb#scrollTo=Z-8e8P60J5Pg
+
+GPT Prompts:
+
+1. Act as a Generative AI Expert and help me in completing my assignment. Guide me to complete and implement a CNN. Do not tell me everything. Guide me to the relevant resources. 
+2. Act as a Generative AI Expert and help me in completing my assignment. Guide me to complete and implement an LSTM. Do not tell me everything. Guide me to the relevant resources. 
