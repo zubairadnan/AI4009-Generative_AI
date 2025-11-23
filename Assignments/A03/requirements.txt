@@ -1,0 +1,20 @@
+pdfplumber==0.7.6
+PyMuPDF==1.22.4
+pytesseract==0.3.10
+Pillow==9.5.0
+openai==1.28.0
+faiss-cpu==1.7.4
+sentence-transformers==2.2.2
+transformers==4.40.0
+streamlit==1.25.0
+umap-learn==0.5.4
+scikit-learn==1.3.2
+pandas==2.2.2
+numpy==1.26.4
+matplotlib==3.8.3
+torch>=2.0.0
+torchvision
+
+# Notes:
+# - On Windows, installing `faiss-cpu` and `torch` may require compatible wheels.
+# - If GPU acceleration is desired, install appropriate `torch` and `faiss` variants.
