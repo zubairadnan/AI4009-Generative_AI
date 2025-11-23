@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CycleGAN Face Sketch Converter</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        /* Custom spinner for loading state */
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-top: 4px solid #10b981; /* Emerald green */
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-4xl bg-white p-8 rounded-xl shadow-2xl">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-extrabold text-gray-800 mb-2">Face Sketch Converter</h1>
+            <p class="text-gray-500">CycleGAN Image-to-Image Translation (Face ↔ Sketch)</p>
+        </header>
+
+        <section class="mb-8 p-6 border-2 border-dashed border-indigo-300 rounded-lg bg-indigo-50">
+            <label for="imageUpload" class="block text-lg font-medium text-gray-700 mb-4 cursor-pointer text-center">
+                Click to Upload an Image (Face or Sketch)
+            </label>
+            <input type="file" id="imageUpload" accept="image/*" class="hidden" onchange="previewFile(event)">
+            <button id="fileChooser" type="button" onclick="document.getElementById('imageUpload').click()"
+                class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-md transition duration-150 ease-in-out">
+                Select Image
+            </button>
+        </section>
+
+        <div class="grid md:grid-cols-2 gap-8 mb-8">
+            <!-- Input Panel -->
+            <div class="flex flex-col items-center">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">Input Image</h2>
+                <div class="w-full h-80 bg-gray-100 rounded-lg shadow-inner flex items-center justify-center overflow-hidden">
+                    <img id="inputImage" src="https://placehold.co/300x300/e5e7eb/374151?text=Preview+Input" alt="Input Preview"
+                        class="max-w-full max-h-full object-contain rounded-lg">
+                </div>
+                <p id="inputFileName" class="mt-2 text-sm text-gray-500 italic">No file selected.</p>
+            </div>
+
+            <!-- Output Panel -->
+            <div class="flex flex-col items-center">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">Generated Output</h2>
+                <div class="w-full h-80 bg-gray-100 rounded-lg shadow-inner flex items-center justify-center overflow-hidden">
+                    <img id="outputImage" src="https://placehold.co/300x300/e5e7eb/374151?text=Result+Appears+Here" alt="Output Result"
+                        class="max-w-full max-h-full object-contain rounded-lg">
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-6">
+            <button id="convertButton" onclick="handleConversion()" disabled
+                class="flex items-center justify-center mx-auto py-3 px-8 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-lg rounded-xl shadow-lg transition duration-150 ease-in-out disabled:bg-gray-400 disabled:cursor-not-allowed">
+                <span id="buttonText">Start Conversion</span>
+                <div id="loadingSpinner" class="spinner ml-3 hidden"></div>
+            </button>
+            <p id="statusMessage" class="mt-4 text-sm font-medium text-red-600 hidden"></p>
+        </div>
+
+    </div>
+
+    <script>
+        const inputImage = document.getElementById('inputImage');
+        const outputImage = document.getElementById('outputImage');
+        const convertButton = document.getElementById('convertButton');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const statusMessage = document.getElementById('statusMessage');
+        const inputFileName = document.getElementById('inputFileName');
+        const fileInput = document.getElementById('imageUpload');
+
+        // Function to display the selected file in the preview area
+        function previewFile(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    inputImage.src = e.target.result;
+                    inputImage.classList.remove('hidden');
+                    inputFileName.textContent = file.name;
+                    convertButton.disabled = false; // Enable button once file is selected
+                    statusMessage.classList.add('hidden'); // Clear previous status
+                    outputImage.src = 'https://placehold.co/300x300/e5e7eb/374151?text=Result+Appears+Here';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                inputImage.src = 'https://placehold.co/300x300/e5e7eb/374151?text=Preview+Input';
+                inputFileName.textContent = 'No file selected.';
+                convertButton.disabled = true;
+            }
+        }
+
+        // Utility to convert File to Base64 string
+        function getBase64Image(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(',')[1]); // Only need the base64 part
+                reader.onerror = error => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Main function to handle the API call
+        async function handleConversion() {
+            const file = fileInput.files[0];
+            if (!file) {
+                statusMessage.textContent = 'Please select an image first.';
+                statusMessage.classList.remove('hidden');
+                return;
+            }
+
+            // UI State: Loading
+            convertButton.disabled = true;
+            document.getElementById('buttonText').textContent = 'Converting...';
+            loadingSpinner.classList.remove('hidden');
+            statusMessage.classList.add('hidden');
+            outputImage.src = 'https://placehold.co/300x300/e5e7eb/374151?text=Processing...';
+
+
+            try {
+                const base64Data = await getBase64Image(file);
+		const apiEndpoint = 'http://127.0.0.1:8000/convert';
+
+                // Implement exponential backoff for robust API calls
+                const maxRetries = 3;
+                let response = null;
+                for (let i = 0; i < maxRetries; i++) {
+                    try {
+                        response = await fetch(apiEndpoint, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ image: base64Data, filename: file.name })
+                        });
+
+                        if (response.ok) break; // Success, break out of retry loop
+                        
+                        if (i === maxRetries - 1) {
+                            throw new Error('Server returned an error after all retries.');
+                        }
+                        
+                    } catch (error) {
+                         // Only log the error for debugging, do not show it to the user yet unless last retry
+                        if (i === maxRetries - 1) throw error;
+                    }
+
+                    // Wait before retrying (exponential backoff)
+                    const delay = Math.pow(2, i) * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+                
+                if (!response || !response.ok) {
+                    throw new Error(`Conversion failed. Status: ${response ? response.status : 'Unknown Error'}`);
+                }
+
+                const result = await response.json();
+
+                if (result.error) {
+                    throw new Error(result.error);
+                }
+
+                if (result.converted_image) {
+                    // Display the result
+                    outputImage.src = `data:image/jpeg;base64,${result.converted_image}`;
+                } else {
+                    throw new Error('API response missing converted image data.');
+                }
+
+            } catch (error) {
+                console.error("Conversion error:", error);
+                statusMessage.textContent = `Error: ${error.message}. Please try a different image or check the server.`;
+                statusMessage.classList.remove('hidden');
+                outputImage.src = 'https://placehold.co/300x300/e5e7eb/dc2626?text=ERROR';
+            } finally {
+                // UI State: Done
+                convertButton.disabled = false;
+                document.getElementById('buttonText').textContent = 'Start Conversion';
+                loadingSpinner.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
