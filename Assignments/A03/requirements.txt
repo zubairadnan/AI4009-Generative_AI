@@ -2,7 +2,7 @@ pdfplumber
 PyMuPDF
 pytesseract
 Pillow
-openai
+openai==0.28
 faiss-cpu
 sentence-transformers
 transformers
