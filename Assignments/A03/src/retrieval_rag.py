@@ -240,16 +240,186 @@ def answer(query: str, k: int = 5, index_dir: str = INDEX_DIR, max_context_chars
     return {'answer': txt, 'retrieved': hits}
 
 
+def _get_image_caption_from_ocr(img_meta: Dict):
+    """Try to find OCR/text for the image's page and return it as a short caption.
+
+    Expects `img_meta` to contain keys `pdf`, `path`, and `page`.
+    Looks for files under `src/data/extracted/<pdf>/ocr` or `src/data/extracted/<pdf>/texts`.
+    """
+    pdf = img_meta.get('pdf')
+    page = img_meta.get('page')
+    if not pdf or not page:
+        return ''
+    # try ocr location patterns
+    base = Path('src') / 'data' / 'extracted' / pdf
+    candidates = []
+    ocr_dir = base / 'ocr'
+    if ocr_dir.exists():
+        # look for files containing page number
+        for f in ocr_dir.glob('*'):
+            if f.is_file() and str(page).zfill(3) in f.name:
+                candidates.append(f)
+    # also try texts directory
+    texts_dir = base / 'texts'
+    if texts_dir.exists():
+        for f in texts_dir.glob('*'):
+            if f.is_file() and str(page).zfill(3) in f.name:
+                candidates.append(f)
+    # pick first candidate and return a short excerpt
+    for c in candidates:
+        try:
+            txt = c.read_text(encoding='utf-8')
+            txt = txt.strip()
+            if not txt:
+                continue
+            # pick first 300 chars, single-line
+            one = ' '.join(txt.split())
+            return one[:300]
+        except Exception:
+            continue
+    return ''
+
+
+def multimodal_answer(query: str, k_text: int = 3, k_image: int = 3, index_dir: str = INDEX_DIR, include_image_captions: bool = True, rerank_with_llm: bool = False, max_context_chars: int = 4000):
+    """Late-fusion multimodal answer: retrieve text chunks and images, assemble context, and ask the LLM to answer.
+
+    Returns dict: {'answer': str, 'text_hits': [...], 'image_hits': [...]}.
+    """
+    # retrieve
+    text_hits = search(query, k=k_text, index_dir=index_dir)
+    image_hits = image_search_text_to_image(query, k=k_image, index_dir=index_dir)
+
+    # build evidence lists
+    text_parts = []
+    for h in text_hits:
+        meta = h.get('meta', {})
+        txt = h.get('text', '')
+        src = f"({meta.get('pdf')}, page:{meta.get('page')})"
+        text_parts.append({'src': src, 'text': txt, 'score': h.get('score', 0.0)})
+
+    image_parts = []
+    for im in image_hits:
+        meta = im.get('meta', {})
+        caption = ''
+        if include_image_captions:
+            caption = _get_image_caption_from_ocr(meta)
+        src = f"({meta.get('pdf')}, page:{meta.get('page')})"
+        image_parts.append({'src': src, 'caption': caption, 'path': meta.get('path'), 'score': im.get('score', 0.0)})
+
+    # Optionally rerank evidence using LLM (simple scoring prompt)
+    if rerank_with_llm and openai is not None:
+        openai.api_key = OPENAI_API_KEY
+        # Build a compact prompt asking to rank items; keep small to control cost
+        candidates = []
+        for t in text_parts:
+            candidates.append({'type': 'text', 'src': t['src'], 'content': t['text'][:400]})
+        for i in image_parts:
+            candidates.append({'type': 'image', 'src': i['src'], 'content': i['caption'][:400]})
+        # ask LLM to return indices in preferred order as a JSON list
+        ranking_prompt = (
+            'Rank the following evidence items by relevance to the question. ' 
+            f'Question: "{query}"\n\nItems:\n'
+        )
+        for idx, c in enumerate(candidates):
+            ranking_prompt += f"{idx}. [{c['type']}] {c['src']} - {c['content']}\n"
+        ranking_prompt += '\nReturn a JSON list of indices in best->worst order.'
+        try:
+            resp = openai.ChatCompletion.create(
+                model=CHAT_MODEL,
+                messages=[
+                    {'role': 'system', 'content': 'You are an assistant that ranks relevance.'},
+                    {'role': 'user', 'content': ranking_prompt},
+                ],
+                max_tokens=256,
+                temperature=0.0,
+            )
+            out = resp['choices'][0]['message']['content']
+            import re
+            import ast
+            # attempt to extract JSON/list
+            m = re.search(r'\[.*\]', out, re.S)
+            if m:
+                ordering = ast.literal_eval(m.group(0))
+            else:
+                ordering = None
+        except Exception:
+            ordering = None
+        if ordering:
+            # reorder candidates according to ordering
+            reordered = [candidates[i] for i in ordering if 0 <= i < len(candidates)]
+            # split back to text_parts and image_parts preserving new order
+            new_text = []
+            new_images = []
+            t_iter = iter(text_parts)
+            i_iter = iter(image_parts)
+            # simpler: rebuild by matching src strings
+            src_to_text = {t['src']: t for t in text_parts}
+            src_to_image = {i['src']: i for i in image_parts}
+            for c in reordered:
+                if c['type'] == 'text' and c['src'] in src_to_text:
+                    new_text.append(src_to_text[c['src']])
+                if c['type'] == 'image' and c['src'] in src_to_image:
+                    new_images.append(src_to_image[c['src']])
+            text_parts = new_text
+            image_parts = new_images
+
+    # assemble a combined context for the LLM
+    parts = []
+    parts.append('Image captions / OCR:')
+    for i in image_parts:
+        parts.append(f"Source: {i['src']}\nCaption: {i['caption'] or '(no caption)'}\nPath: {i.get('path')}")
+    parts.append('\nText snippets:')
+    # build text snippets safely (we'll re-open files for full snippets)
+    # use the already-loaded text in text_hits
+    for idx, t in enumerate(text_parts):
+        parts.append(f"{t['src']}\n{t['text'][:1000]}")
+
+    context = '\n\n---\n\n'.join(parts)
+    if len(context) > max_context_chars:
+        context = context[:max_context_chars]
+
+    system = (
+        'You are a helpful assistant. Use the provided multimodal context (image captions and text snippets) ' 
+        'to answer the user query. Cite evidence as (PDF, page). If the answer is not in the context, say so.'
+    )
+    prompt = f"Context:\n{context}\n\nUser question: {query}\n\nAnswer:" 
+
+    if openai is None:
+        raise RuntimeError('openai not installed')
+    openai.api_key = OPENAI_API_KEY
+    try:
+        resp = openai.ChatCompletion.create(
+            model=CHAT_MODEL,
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": prompt},
+            ],
+            max_tokens=512,
+            temperature=0.0,
+        )
+        answer_text = resp['choices'][0]['message']['content']
+    except Exception as e:
+        raise RuntimeError('Chat completion failed: ' + str(e))
+
+    return {'answer': answer_text, 'text_hits': text_parts, 'image_hits': image_parts}
+
+
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description='Search FAISS and optionally ask OpenAI Chat to answer using retrieved context')
-    parser.add_argument('--query', required=True)
+    parser.add_argument('--query', required=False, default='')
     parser.add_argument('--k', type=int, default=5)
     parser.add_argument('--answer', action='store_true', help='Also ask the LLM to generate an answer')
     parser.add_argument('--index-dir', default=INDEX_DIR)
     parser.add_argument('--image-text', action='store_true', help='Run text->image search (CLIP text encoder)')
     parser.add_argument('--image-query-image', type=str, default=None, help='Path to an image file to run image->image search')
     args = parser.parse_args()
+    # Validate combinations: make --query optional overall, but required for text-based searches
+    if args.image_text and not args.query:
+        parser.error('--image-text requires --query to be provided')
+    if not args.query and not args.image_text and not args.image_query_image:
+        parser.error('Either --query (for text searches / text->image) or --image-query-image (for image->image) must be provided')
+
     if args.image_text:
         imgs = image_search_text_to_image(args.query, k=args.k, index_dir=args.index_dir)
         print(f"Top {len(imgs)} images for query: {args.query}\n")
