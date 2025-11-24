@@ -1,0 +1,384 @@
+{
+  "results": [
+    {
+      "query": "What is the university's mission?",
+      "k": 5,
+      "precision_text_index": 0.0,
+      "ndcg_text_index": 0.0,
+      "retrieval_time_sec": 1.1454753875732422,
+      "answer_time_sec": 2.4748494625091553,
+      "similarities": [
+        0.5115910768508911,
+        0.4854680299758911,
+        0.48433592915534973,
+        0.4693722426891327,
+        0.4549213647842407
+      ],
+      "text_results": [
+        {
+          "pdf": "1__Annual_Report_2023-24",
+          "page": 4,
+          "score": 0.5115880370140076,
+          "snippet": "Vision\n\nTo produce world- class professionals, who are responsible citizens and good\nhuman beings.\n\nMission\n\n1. To identify and attract the most promising students from diverse\ncommunities, to shape them into visionary leaders and world- class\nprofessionals.\n\n2. To impart quality education to studen"
+        },
+        {
+          "pdf": "1__Annual_Report_2023-24",
+          "page": null,
+          "score": 0.4855186343193054,
+          "snippet": "{\n  \"id\": \"61520839-0837-4a1c-a780-81bb338157ee\",\n  \"page\": 2,\n  \"method\": \"stream\",\n  \"headers\": [\n    \"Preamble ............................................\",\n    \".....................................................................\",\n    \".. 3\"\n  ],\n  \"rows\": [\n    [\n      \"\",\n      \"\",\n      \"\""
+        },
+        {
+          "pdf": "1__Annual_Report_2023-24",
+          "page": null,
+          "score": 0.4843132495880127,
+          "snippet": "Page 4 of 85 \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \nVision \n \n \nTo produce world- class professionals, who are responsible citizens and good \nhuman beings. \n \n \n \n \n \n \nMission \n \n \n1. To identify and attract the most promising students from diverse \ncommunities, to shape them into visionary leaders a"
+        },
+        {
+          "pdf": "1__Annual_Report_2023-24",
+          "page": null,
+          "score": 0.4693896174430847,
+          "snippet": "Page 2 of 85 \n \n \n \nContents \nPreamble ................................................................................................................... 3 \nVision ......................................................................................................................... 4 \nMission .."
+        },
+        {
+          "pdf": "1__Annual_Report_2023-24",
+          "page": null,
+          "score": 0.4549514651298523,
+          "snippet": "\u2019s then\",\n      \"rankin\",\n      \"g), univ\",\n      \"ersities. N\",\n      \"UCES was in\"\n    ],\n    [\n      \"the list of the firs\",\n      \"t phase (2009-2\",\n      \"011) private secto\",\n      \"r univ\",\n      \"ersities.\",\n      \"In this con\",\n      \"text, QEC at\"\n    ],\n    [\n      \"NUCES was estab\",\n    "
+        }
+      ],
+      "answer": {
+        "answer": "The university's mission is to identify and attract promising students from diverse communities, impart quality education to all students regardless of their background, and promote research and scholarly activities to generate knowledge. Cite: (1__Annual_Report_2023-24, page:4).",
+        "retrieved": [
+          {
+            "score": 0.5116367340087891,
+            "index": 297,
+            "meta": {
+              "chunk_id": "1__Annual_Report_2023-24__297",
+              "pdf": "1__Annual_Report_2023-24",
+              "source_path": "src\\data\\extracted\\1__Annual_Report_2023-24\\ocr\\1__Annual_Report_2023-24_page004_composite.txt",
+              "source_type": "ocr",
+              "page": 4,
+              "start": 0,
+              "end": 488
+            },
+            "text": "Vision\n\nTo produce world- class professionals, who are responsible citizens and good\nhuman beings.\n\nMission\n\n1. To identify and attract the most promising students from diverse\ncommunities, to shape them into visionary leaders and world- class\nprofessionals.\n\n2. To impart quality education to students, irrespective of their financial\nbackground ethnicity, gender or religion to create an inclusive society.\n\n3. To promote research and scholarly activities to generate knowledge.\n\nPage 4"
+          },
+          {
+            "score": 0.48549312353134155,
+            "index": 582,
+            "meta": {
+              "chunk_id": "1__Annual_Report_2023-24__582",
+              "pdf": "1__Annual_Report_2023-24",
+              "source_path": "src\\data\\extracted\\1__Annual_Report_2023-24\\tables\\page_002_table_2.json",
+              "source_type": "table",
+              "page": null,
+              "start": 0,
+              "end": 1000
+            },
+            "text": "{\n  \"id\": \"61520839-0837-4a1c-a780-81bb338157ee\",\n  \"page\": 2,\n  \"method\": \"stream\",\n  \"headers\": [\n    \"Preamble ............................................\",\n    \".....................................................................\",\n    \".. 3\"\n  ],\n  \"rows\": [\n    [\n      \"\",\n      \"\",\n      \"\"\n    ],\n    [\n      \"Vision ..................................................\",\n      \".....................................................................\",\n      \".. 4\"\n    ],\n    [\n      \"\",\n      \"\",\n      \"\"\n    ],\n    [\n      \"Mission ...............................................\",\n      \".....................................................................\",\n      \".. 4\"\n    ],\n    [\n      \"\",\n      \"\",\n      \"\"\n    ],\n    [\n      \"The Foundation .................................\",\n      \".....................................................................\",\n      \".. 5\"\n    ],\n    [\n      \"\",\n      \"\",\n      \"\"\n    ],\n    [\n      \"The University ................................."
+          },
+          {
+            "score": 0.48437488079071045,
+            "index": 6,
+            "meta": {
+              "chunk_id": "1__Annual_Report_2023-24__6",
+              "pdf": "1__Annual_Report_2023-24",
+              "source_path": "src\\data\\extracted\\1__Annual_Report_2023-24\\texts\\page_004.txt",
+              "source_type": "text",
+              "page": null,
+              "start": 0,
+              "end": 488
+            },
+            "text": "Page 4 of 85 \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \n \nVision \n \n \nTo produce world- class professionals, who are responsible citizens and good \nhuman beings. \n \n \n \n \n \n \nMission \n \n \n1. To identify and attract the most promising students from diverse \ncommunities, to shape them into visionary leaders and world- class \nprofessionals. \n \n2. To impart quality education to students, irrespective of their financial \nbackground ethnicity, gender or religion to create an inclusive society. \n \n"
+          },
+          {
+            "score": 0.4693935513496399,
+            "index": 1,
+            "meta": {
+              "chunk_id": "1__Annual_Report_2023-24__1",
+              "pdf": "1__Annual_Report_2023-24",
+              "source_path": "src\\data\\extracted\\1__Annual_Report_2023-24\\texts\\page_002.txt",
+              "source_type": "text",
+              "page": null,
+              "start": 0,
+              "end": 1000
+            },
+            "text": "Page 2 of 85 \n \n \n \nContents \nPreamble ................................................................................................................... 3 \nVision ......................................................................................................................... 4 \nMission ...................................................................................................................... 4 \nThe Foundation ........................................................................................................ 5 \nThe University .......................................................................................................... 5 \nUniversity Campuses ............................................................................................... 6 \nChapter-2 Faculty and Staff ................................................................................. 13 \nChapter-3 Students\u2019 Profile ......................................................................."
+          },
+          {
+            "score": 0.454971045255661,
+            "index": 916,
+            "meta": {
+              "chunk_id": "1__Annual_Report_2023-24__916",
+              "pdf": "1__Annual_Report_2023-24",
+              "source_path": "src\\data\\extracted\\1__Annual_Report_2023-24\\tables\\page_068_table_99.json",
+              "source_type": "table",
+              "page": null,
+              "start": 2400,
+              "end": 3400
+            },
+            "text": "\u2019s then\",\n      \"rankin\",\n      \"g), univ\",\n      \"ersities. N\",\n      \"UCES was in\"\n    ],\n    [\n      \"the list of the firs\",\n      \"t phase (2009-2\",\n      \"011) private secto\",\n      \"r univ\",\n      \"ersities.\",\n      \"In this con\",\n      \"text, QEC at\"\n    ],\n    [\n      \"NUCES was estab\",\n      \"lished on June 1\",\n      \"1th, 2010.\",\n      \"\",\n      \"\",\n      \"\",\n      \"\"\n    ],\n    [\n      \"\",\n      \"\",\n      \"\",\n      \"\",\n      \"\",\n      \"\",\n      \"\"\n    ],\n    [\n      \"Vision of QEC\",\n      \"\",\n      \"\",\n      \"\",\n      \"\",\n      \"\",\n      \"\"\n    ],\n    [\n      \"\",\n      \"\",\n      \"\",\n      \"\",\n      \"\",\n      \"\",\n      \"\"\n    ],\n    [\n      \"Support the univer\",\n      \"sity\u2019s vision by\",\n      \"adapting best prac\",\n      \"tices s\",\n      \"uggested\",\n      \"by accredi\",\n      \"tation bodies\"\n    ],\n    [\n      \"while conforming\",\n      \"to the university\",\n      \"policies.\",\n      \"\",\n      \"\",\n      \"\",\n      \"\"\n    ],\n    [\n      \"\",\n      \"\",\n      \"\",\n      \"\",\n      \"\",\n "
+          }
+        ]
+      },
+      "gold_answer": null,
+      "bleu": 0.42857142857142855,
+      "rouge_l": 0.0625
+    },
+    {
+      "query": "financial highlights 2023",
+      "k": 5,
+      "precision_text_index": 0.0,
+      "ndcg_text_index": 0.0,
+      "retrieval_time_sec": 0.9817600250244141,
+      "answer_time_sec": 3.5689191818237305,
+      "similarities": [
+        0.5707155466079712,
+        0.5338482856750488,
+        0.5127545595169067,
+        0.5071280598640442,
+        0.5014380216598511
+      ],
+      "text_results": [
+        {
+          "pdf": "2__financials",
+          "page": 31,
+          "score": 0.5708696842193604,
+          "snippet": "nding of a Company's Fina"
+        },
+        {
+          "pdf": "2__financials",
+          "page": null,
+          "score": 0.5345525741577148,
+          "snippet": "Basic understanding \nof a company\u2019s \nfinancial statements\nSeptember 20"
+        },
+        {
+          "pdf": "2__financials",
+          "page": 29,
+          "score": 0.513330340385437,
+          "snippet": "The Full Disclosure Principle\n\nConsolidated Statement of Financial Positi\n\nYear ended 30 June 2019\n\nJ$'000 2018 2019\nAssets\n\nCurrent Assets\n\nInventories 2,199,273 3,225,686\n\nReceivables and prepayments\nInvestment securities\nCash and short-term deposits\n\nNon-Current Assets\nProperty, plant and equipme"
+        },
+        {
+          "pdf": "2__financials",
+          "page": 7,
+          "score": 0.5077207088470459,
+          "snippet": "Illustrative balance sheet (assets )\n\nConsolidated Statement of Financial Position\n\nYear ended 30 June 2019\n\nJ$'000 2018 2019\nAssets\n\nCurrent Assets\n\nInventories 2,199,273 3,225,686\n\nReceivables and prepayments\nInvestment securities\nCash and short-term deposits\n\nNon-Current Assets\n\nProperty, plant a"
+        },
+        {
+          "pdf": "2__financials",
+          "page": 7,
+          "score": 0.5027644634246826,
+          "snippet": "9\n269,530 \u00a9 130,385\n\n\"8,739,571 9,916,135.\n\n6,775,727 6,724,278\n> 593,961\n- 165,545\n379,060\n\n3,873,904 3,336,064\n376,686 485,724\n362,940 444,969\n4,613,530 4,266,757\n\n257,430 213,511\n2,213,130\n2y\n6,693,398\n\n1,192,647 1,192,647\n119,946 130,832\n30,086 29,048\n\n__7,347,482__ 9,733,054\n\n161\n058\n\nPwC | Bas"
+        }
+      ],
+      "answer": {
+        "answer": "The financial highlights for 2023 include a significant increase in total assets, with current assets rising from J$2,302,693 in 2018 to J$2,585,519 in 2019, and non-current assets increasing from J$8,739,571 to J$9,916,135 during the same period. Total liabilities also saw changes, with current liabilities and non-current liabilities reflecting adjustments. However, specific figures for 2023 are not provided in the sources. For detailed figures, refer to the consolidated statements (2__financials, page:7).",
+        "retrieved": [
+          {
+            "score": 0.5707449913024902,
+            "index": 1072,
+            "meta": {
+              "chunk_id": "2__financials__83",
+              "pdf": "2__financials",
+              "source_path": "src\\data\\extracted\\2__financials\\ocr\\2__financials_page031_composite.txt",
+              "source_type": "ocr",
+              "page": 31,
+              "start": 800,
+              "end": 825
+            },
+            "text": "nding of a Company's Fina"
+          },
+          {
+            "score": 0.5339418649673462,
+            "index": 989,
+            "meta": {
+              "chunk_id": "2__financials__0",
+              "pdf": "2__financials",
+              "source_path": "src\\data\\extracted\\2__financials\\texts\\page_001.txt",
+              "source_type": "text",
+              "page": null,
+              "start": 0,
+              "end": 70
+            },
+            "text": "Basic understanding \nof a company\u2019s \nfinancial statements\nSeptember 20"
+          },
+          {
+            "score": 0.5128160119056702,
+            "index": 1068,
+            "meta": {
+              "chunk_id": "2__financials__79",
+              "pdf": "2__financials",
+              "source_path": "src\\data\\extracted\\2__financials\\ocr\\2__financials_page029_composite.txt",
+              "source_type": "ocr",
+              "page": 29,
+              "start": 0,
+              "end": 1000
+            },
+            "text": "The Full Disclosure Principle\n\nConsolidated Statement of Financial Positi\n\nYear ended 30 June 2019\n\nJ$'000 2018 2019\nAssets\n\nCurrent Assets\n\nInventories 2,199,273 3,225,686\n\nReceivables and prepayments\nInvestment securities\nCash and short-term deposits\n\nNon-Current Assets\nProperty, plant and equipment\nInvestment in associates\nLoans receivable\n\nInvestment securities\n\nTotal Assets\n\nLiabilities\n\nCurrent Liabilities\n\nTrade and other payables\nShort-term borrowings\nTaxation payable\n\nNon.Current Liabilities\nDeferred tax liabilities\nBorrowings\n\nTotal Liabilities\n\nthe company's equity holders:\nShare capital\n\nCapital reserve\n\nTranslation reserve\n\nRetained earnings\n\nTotal Equity\n\nTotal Liabilities and Equity\n\nSee accompanying notes.\n\n2,302,693 2,585,519\n269,530 130,385\n_3:968.075 _ 3,974,545.\n8,739,571 9,916,135\n\n6,775,727 6,724,278\n> 593,961\n\n- 165,545\n\n215,760 _379,060\n6,991,48;\n\n45,731,058 17,778,979\n\n3,873,904 3,336,064\n376,686 485,724\n362,940 444,969.\n\n4,613,530 4,266,757\n\n257,430 213,511\n2,"
+          },
+          {
+            "score": 0.5071994662284851,
+            "index": 1036,
+            "meta": {
+              "chunk_id": "2__financials__47",
+              "pdf": "2__financials",
+              "source_path": "src\\data\\extracted\\2__financials\\ocr\\2__financials_page007_composite.txt",
+              "source_type": "ocr",
+              "page": 7,
+              "start": 0,
+              "end": 1000
+            },
+            "text": "Illustrative balance sheet (assets )\n\nConsolidated Statement of Financial Position\n\nYear ended 30 June 2019\n\nJ$'000 2018 2019\nAssets\n\nCurrent Assets\n\nInventories 2,199,273 3,225,686\n\nReceivables and prepayments\nInvestment securities\nCash and short-term deposits\n\nNon-Current Assets\n\nProperty, plant and equipment\nInvestment in associates\nLoans receivable\n\nInvestment securities\n\nTotal Assets\n\nLiabilities\n\nCurrent Liabilities\n\nTrade and other payables\nShort-term borrowings\nTaxation payable\n\nNon.Current Liabilities\nDeferred tax liabilities\nBorrowings\n\nTotal Liabilities\nEquity\nCapital and\nthe company's equity holders\nShare capital\n\nCapital reserve\n\nTranslation reserve\n\nRetained earnings\n\nTotal Equity\n\nTotal Liabilities and Equity\n\n\u2018See accompanying notes.\n\nves attributable to\n\n2,302,693 2,585,519\n269,530 \u00a9 130,385\n\n\"8,739,571 9,916,135.\n\n6,775,727 6,724,278\n> 593,961\n- 165,545\n379,060\n\n3,873,904 3,336,064\n376,686 485,724\n362,940 444,969\n4,613,530 4,266,757\n\n257,430 213,511\n2,213,130\n2y\n6,693"
+          },
+          {
+            "score": 0.5014169216156006,
+            "index": 1037,
+            "meta": {
+              "chunk_id": "2__financials__48",
+              "pdf": "2__financials",
+              "source_path": "src\\data\\extracted\\2__financials\\ocr\\2__financials_page007_composite.txt",
+              "source_type": "ocr",
+              "page": 7,
+              "start": 800,
+              "end": 1298
+            },
+            "text": "9\n269,530 \u00a9 130,385\n\n\"8,739,571 9,916,135.\n\n6,775,727 6,724,278\n> 593,961\n- 165,545\n379,060\n\n3,873,904 3,336,064\n376,686 485,724\n362,940 444,969\n4,613,530 4,266,757\n\n257,430 213,511\n2,213,130\n2y\n6,693,398\n\n1,192,647 1,192,647\n119,946 130,832\n30,086 29,048\n\n__7,347,482__ 9,733,054\n\n161\n058\n\nPwC | Basic Understanding of a Company's Financials\n\nAssets\n\n* Expected to be converted into\ncash in less than 1 year\n\n* Accounts receivable, inventory\n\n\u201d Non-current\n\nAssets\n\n+ Expected to be held greate\n1 "
+          }
+        ]
+      },
+      "gold_answer": null,
+      "bleu": 0.014285714285714285,
+      "rouge_l": 0.024999999999999998
+    },
+    {
+      "query": "final year project handbook submission deadlines",
+      "k": 5,
+      "precision_text_index": 0.0,
+      "ndcg_text_index": 0.0,
+      "retrieval_time_sec": 0.4346160888671875,
+      "answer_time_sec": 3.5149786472320557,
+      "similarities": [
+        0.6917672157287598,
+        0.6697765588760376,
+        0.6263308525085449,
+        0.6187020540237427,
+        0.6145058870315552
+      ],
+      "text_results": [
+        {
+          "pdf": "3__FYP-Handbook-2023",
+          "page": 29,
+          "score": 0.691798985004425,
+          "snippet": "BS Final Year Project Handbook 2023\n\nS.# Description Deadline\n\n3 | Poster 7\" week\n\nThe group prepares a Poster of size\n22.5\" x 34.5\", which is placed on\nopen display and is evaluated by the\nFaculty Panels.\n\n4 | Mid Semester Evaluation 8'\" week\n\nThe Group submits a mid-semester\nreport (in soft form) "
+        },
+        {
+          "pdf": "3__FYP-Handbook-2023",
+          "page": 28,
+          "score": 0.6697826981544495,
+          "snippet": "BS Final Year Project Handbook 2023\n\nwithout the supervisor's approval form will not be entertained.\n\nThe late submissions are liable to get penalty as decided by the\nFYP committee. The students may get a zero for a late\nsubmission.\n\nTable 2: List of Milestones for FYP-1\n\nS.# Description Deadline\n\n1"
+        },
+        {
+          "pdf": "3__FYP-Handbook-2023",
+          "page": null,
+          "score": 0.626343309879303,
+          "snippet": "BS FINAL YEAR PROJECT\nHANDBOOK 2023\n(FAST SCHOOL OF COMPUTING)\nRevised October 2023"
+        },
+        {
+          "pdf": "3__FYP-Handbook-2023",
+          "page": 13,
+          "score": 0.6187049746513367,
+          "snippet": "BS Final Year Project Handbook 2023\n\nStep 10: Final FYP-2 Evaluation\n\nThe final FYP-2 evaluations are held in the 15\" week of the\nsemester. The evaluations are conducted by the faculty panels.\nThe FYP reports (submitted in soft form) are checked for\nplagiarism and then evaluated by the faculty panel"
+        },
+        {
+          "pdf": "3__FYP-Handbook-2023",
+          "page": 25,
+          "score": 0.614531397819519,
+          "snippet": "BS Final Year Project Handbook 2023\n\npanel may even reject an FYP idea, requiring the students to re-\nregister in another FYP.\n\nThe FYP coordinators are responsible for gathering all the\nevaluation forms and preparing the results. For every group, the\nfeedback provided by the faculty panel is shared"
+        }
+      ],
+      "answer": {
+        "answer": "The submission deadlines for the final year project are as follows:\n\n1. Proposal Defense: 2nd week\n2. System Requirements Definition and Iteration Plan: 5th week\n3. Mid Semester Evaluation: 8th week\n4. Report submission and code demonstration: 14th week\n5. Final Evaluation: 15th week\n\nExact due dates are announced at the start of the semester, and internal deadlines should be set by supervisors/teams to meet these external deadlines (3__FYP-Handbook-2023, pages: 28-29).",
+        "retrieved": [
+          {
+            "score": 0.6917659044265747,
+            "index": 1266,
+            "meta": {
+              "chunk_id": "3__FYP-Handbook-2023__122",
+              "pdf": "3__FYP-Handbook-2023",
+              "source_path": "src\\data\\extracted\\3__FYP-Handbook-2023\\ocr\\3__FYP-Handbook-2023_page029_composite.txt",
+              "source_type": "ocr",
+              "page": 29,
+              "start": 0,
+              "end": 903
+            },
+            "text": "BS Final Year Project Handbook 2023\n\nS.# Description Deadline\n\n3 | Poster 7\" week\n\nThe group prepares a Poster of size\n22.5\" x 34.5\", which is placed on\nopen display and is evaluated by the\nFaculty Panels.\n\n4 | Mid Semester Evaluation 8'\" week\n\nThe Group submits a mid-semester\nreport (in soft form) and delivers a\npresentation in front of a faculty\n\npanel\n\n5 | Report submission andy orking 14\" week\ncode demonstration to\nsupervisors\n\nThe requirements have been\ndescribed above in Table la.\n\nDemonstration given to the\nsupervisor\n\n6 | Final Evaluation (Iterations 15\" week\namounting to 45% of the\nimplementation work)\n\nReport, and Presentations/\nDemonstrations in front of a faculty\npanel.\n\nNote\n\ne Exact due dates are announced at the start ofa semester.\n\ne Supervisor/ teams should have their internal deadlines in\norder to meet the external deadlines.\n\ne All groups must follow the iterative approac"
+          },
+          {
+            "score": 0.669786274433136,
+            "index": 1264,
+            "meta": {
+              "chunk_id": "3__FYP-Handbook-2023__120",
+              "pdf": "3__FYP-Handbook-2023",
+              "source_path": "src\\data\\extracted\\3__FYP-Handbook-2023\\ocr\\3__FYP-Handbook-2023_page028_composite.txt",
+              "source_type": "ocr",
+              "page": 28,
+              "start": 0,
+              "end": 820
+            },
+            "text": "BS Final Year Project Handbook 2023\n\nwithout the supervisor's approval form will not be entertained.\n\nThe late submissions are liable to get penalty as decided by the\nFYP committee. The students may get a zero for a late\nsubmission.\n\nTable 2: List of Milestones for FYP-1\n\nS.# Description Deadline\n\n1 Proposal Defense: Team, Logo, 2\" week\nTeam/ Company Namad\nSupervisor(s), Project Title\n\nProblem Statement, Motivation,\nExpected Outcomes/ Use/ Impact of\nSoftware\n\nType of Project: R&D/\nDevelopment\n\nProject Scope/ High Level Features\nTools/ Technologies/ Environment\nArtifacts: FYP Proposal Document\n\nPresentation Slides\n\n2 | System Requirements Definition 5\" week\nand Iteration Plan\n\nSystem functions and features\n(Development FYP)\n\nIntroduction and literature survey\n(R&D-based FYP)\n\nSubmitted directly to Supervisor.\n"
+          },
+          {
+            "score": 0.6262954473495483,
+            "index": 1145,
+            "meta": {
+              "chunk_id": "3__FYP-Handbook-2023__1",
+              "pdf": "3__FYP-Handbook-2023",
+              "source_path": "src\\data\\extracted\\3__FYP-Handbook-2023\\texts\\page_002.txt",
+              "source_type": "text",
+              "page": null,
+              "start": 0,
+              "end": 83
+            },
+            "text": "BS FINAL YEAR PROJECT\nHANDBOOK 2023\n(FAST SCHOOL OF COMPUTING)\nRevised October 2023"
+          },
+          {
+            "score": 0.6186778545379639,
+            "index": 1233,
+            "meta": {
+              "chunk_id": "3__FYP-Handbook-2023__89",
+              "pdf": "3__FYP-Handbook-2023",
+              "source_path": "src\\data\\extracted\\3__FYP-Handbook-2023\\ocr\\3__FYP-Handbook-2023_page013_composite.txt",
+              "source_type": "ocr",
+              "page": 13,
+              "start": 0,
+              "end": 1000
+            },
+            "text": "BS Final Year Project Handbook 2023\n\nStep 10: Final FYP-2 Evaluation\n\nThe final FYP-2 evaluations are held in the 15\" week of the\nsemester. The evaluations are conducted by the faculty panels.\nThe FYP reports (submitted in soft form) are checked for\nplagiarism and then evaluated by the faculty panels along with\nthe demonstration of the projects.\n\nThe FYP coordinators are responsible for:\n\ni. Circulation of the presentation template and the\nevaluation guidelines to faculty and students;\n\nii. Formation of the faculty panels;\n\niii. Scheduling of the presentations;\n\niv. Verification and vetting of the FYP reports;\n\nv. Processing of the submitted forms and the preparation of\nresults;\n\nvi. Dissemination of the faculty feedback to FYP groups\nsupervisors; and\n\nvii. Preparation of the results (by applying an anomaly\nremoval mechanism).\n\nStep 11: Final Deliverables and the Release of\nGrades\n\nThe FYP grades are released only upon receiving the final FYP\nreport (in soft form) and other required do"
+          },
+          {
+            "score": 0.6145035028457642,
+            "index": 1255,
+            "meta": {
+              "chunk_id": "3__FYP-Handbook-2023__111",
+              "pdf": "3__FYP-Handbook-2023",
+              "source_path": "src\\data\\extracted\\3__FYP-Handbook-2023\\ocr\\3__FYP-Handbook-2023_page025_composite.txt",
+              "source_type": "ocr",
+              "page": 25,
+              "start": 0,
+              "end": 1000
+            },
+            "text": "BS Final Year Project Handbook 2023\n\npanel may even reject an FYP idea, requiring the students to re-\nregister in another FYP.\n\nThe FYP coordinators are responsible for gathering all the\nevaluation forms and preparing the results. For every group, the\nfeedback provided by the faculty panel is shared with the groups\nand their supervisors. To preserve confidentiality, the comments\nare separately compiled and are forwarded without the names of\nthe evaluators.\n\nThe steps 1 and 2 must be completed in the first 2 weeks of the\nsemester. At the end of the 2\" week, the FYP coordinators\ncirculate the list of approved projects. Every project is assigned\ntoa faculty panel.\n\nThe approved projects are then assigned resources in the FYP\nlab. The FYP coordinators and the IT manager collectively\noversee this allocation.\n\nNote: Requirements for any additional hardware or software\nmust be clearly indicated to the FYP committee. An application\nduly approved by the supervisor must be submitted, containing\n"
+          }
+        ]
+      },
+      "gold_answer": null,
+      "bleu": 0.1267605633802817,
+      "rouge_l": 0.04938271604938272
+    }
+  ],
+  "metadata_count": 1349,
+  "aggregates": {
+    "mean_precision_at_k": 0.0,
+    "mean_ndcg_at_k": 0.0
+  }
+}

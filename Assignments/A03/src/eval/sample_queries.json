@@ -1,0 +1,14 @@
+[
+  {
+    "query": "What is the university's mission?",
+    "golds": [["1__Annual_Report_2023-24", 3]]
+  },
+  {
+    "query": "financial highlights 2023",
+    "golds": [["2__financials", 5]]
+  },
+  {
+    "query": "final year project handbook submission deadlines",
+    "golds": [["3__FYP-Handbook-2023", 20]]
+  }
+]
