@@ -1,0 +1,122 @@
+% LNCS Sample Paper for Springer Computer Science Proceedings
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+\title{Deep Learning for Semantic Product Search and Ranking}
+
+\author{Removed for Privacy\inst{1}}
+\authorrunning{Removed for Privacy}
+\institute{Removed for Privacy\\
+\email{Removed for Privacy}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This work addresses the problem of semantic product search and ranking using deep learning on the Amazon Shopping Queries ESCI dataset. We systematically compare keyword-based (TF-IDF), dense-static (Word2Vec), and deep contextual (Siamese-BERT) methods for query-product matching. Comprehensive preprocessing, including label normalization and aggressive sampling, is used to build an efficient training set. Fine-tuned Sentence-BERT achieves substantial improvements (NDCG@10 = 0.94, Precision@10 = 0.93) over classical approaches. Detailed analysis reveals the strengths, failure modes, and best practices for deploying robust product search solutions.
+\keywords{semantic product search \and transformer \and BERT \and ranking \and information retrieval}
+\end{abstract}
+
+\section{Introduction}
+Semantic product search systems are designed to interpret the user’s natural language intent and return products that are contextually relevant, rather than just literal matches. While traditional keyword matching systems suffice for straightforward queries, their shortcomings become apparent with ambiguous or broad user input. We aim to bridge this gap using deep learning and transformer-based architectures, evaluated rigorously on a large-scale, real-world dataset.
+
+\section{Dataset Engineering and Preprocessing}
+Our source is the Amazon Shopping Queries ESCI dataset with over 1.8 million entries. Due to computational constraints, a query-focused sampling strategy preserved all product associations for each sampled query, ensuring ranking realism in evaluation. Only U.S. English pairs were retained for consistency. The preprocessing pipeline included:
+\begin{itemize}
+    \item \textbf{Merging} product and query data to form candidate pairs.
+    \item \textbf{Text cleaning}: Lowercasing, removal of special characters, and NLTK-driven lemmatization normalized morphological variants (e.g., “running” $\rightarrow$ “run”).
+    \item \textbf{Label engineering}: Qualitative ESCI labels (Exact, Substitute, Complement, Irrelevant) were mapped to ordinal scores (3–0), supporting metric-based learning.
+\end{itemize}
+
+\section{Text Representations and Model Architectures}
+\subsection{Baseline Models}
+
+\textbf{TF-IDF Baseline:}\\
+Each product and query was encoded using TF-IDF vectors derived from the catalog vocabulary. Ranking relied on cosine similarity. The method proved robust on queries where lexical overlap is high, serving as a strong benchmark.
+
+\textbf{Word2Vec Baseline:}\\
+A custom Word2Vec model was trained on the combined clean queries and products (vector size = 100, window = 5). Averaging token vectors produced dense representations for each item. However, this approach suffered from “concept drift”: by averaging, key terms were diluted, weakening the model’s ability to distinguish between relevant and marginally related products.
+
+\subsection{Deep Learning — Siamese-BERT Bi-Encoder}
+A pre-trained all-MiniLM-L6-v2 model was adapted in Siamese configuration, encoding queries and products independently and then computing cosine similarity. \\
+
+\noindent
+\textbf{Training Details:}
+\begin{itemize}
+    \item Labels were normalized to continuous similarity targets: 3 (Exact) $\rightarrow$ 1.0, 2 (Substitute) $\rightarrow$ 0.8, 1 (Complement) $\rightarrow$ 0.5, 0 (Irrelevant) $\rightarrow$ 0.0.
+    \item GroupShuffleSplit partitioned the data, ensuring no query leakage into validation/test sets.
+    \item Training was monitored with CosineSimilarityLoss, employing early stopping based on validation rank correlation to prevent overfitting or catastrophic forgetting.
+\end{itemize}
+
+\section{Validation Methodology and Metric Analysis}
+Unlike regression, where error is the focus, semantic search demands preservation of \emph{order}: the system must rank the most relevant items highest. Accordingly, two statistical correlations were tracked:
+\begin{itemize}
+    \item \textbf{Spearman Rank Correlation} ($\rho$): Primary metric, measuring monotonicity between human relevance and predicted ranking. Spearman correlation was used for checkpoint selection, since it mirrors the use-case where only relative ordering drives user satisfaction.
+    \item \textbf{Pearson Correlation}: Secondary, less robust due to the nonlinearity between human judgment and embedding-space similarity.
+\end{itemize}
+The validation curves (Figure~\ref{fig:train_loss} and \ref{fig:val_corr}) exemplify how early stopping mitigated drift and maintained effective ranking performance.
+
+\begin{figure}
+\includegraphics[width=\textwidth]{sbert_model_train_loss.png}
+\caption{Training loss curve (cosine similarity loss) during Sentence-BERT fine-tuning.}
+\label{fig:train_loss}
+\end{figure}
+
+\begin{figure}
+\includegraphics[width=\textwidth]{sbert_model_validation_plot.png}
+\caption{Spearman rank correlation (validation) during model training (higher is better).}
+\label{fig:val_corr}
+\end{figure}
+
+\section{Results and Analysis}
+Table~\ref{tab:results} summarizes model performance on the validation set using NDCG@10 and Precision@10.
+\begin{table}
+\caption{Ranking Model Performance}\label{tab:results}
+\begin{tabular}{|l|c|c|l|}
+\hline
+Approach & NDCG@10 & Precision@10 & Commentary \\
+\hline
+TF-IDF & 0.9150 & 0.9178 & Excels for exact-match; fails for synonyms/semantic context. \\
+Word2Vec & 0.9021 & 0.9137 & Static; loses important keywords via averaging, causing concept drift. \\
+Siamese-BERT & \textbf{0.9406} & \textbf{0.9347} & Best for nuanced synonymy, substitutes, and intent.\\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Analysis:}
+\begin{itemize}
+    \item TF-IDF provided a strong baseline, benefiting from high lexical redundancy in e-commerce queries.
+    \item Word2Vec failed to outperform TF-IDF as its averaging mechanism diluted decisive keyword signals and led to the inclusion of out-of-domain concepts (brand drift).
+    \item The BERT-based system consistently overcame synonymy problems—e.g., returning “apparel” for “clothes”—and offered robust performance for less explicit queries.
+\end{itemize}
+
+\section{Technical Challenges and Best Practices}
+\begin{itemize}
+    \item \textbf{Data Engineering}: Query-preserving sampling protected the natural product set distribution, maintaining evaluation integrity under memory constraints.
+    \item \textbf{Label Normalization}: Mapping qualitative class labels to an ordinal and then a continuous similarity space enabled effective regression-based training and ranking.
+    \item \textbf{Model Robustness}: Monitoring rank correlation, not loss, was vital. This detected cases where minimization of loss no longer improved (and sometimes hurt) ranking, revealing early overfit.
+    \item \textbf{Failure Cases}: Deep models struggled only when queries were highly ambiguous or when catalog product metadata was lacking or overly terse.
+\end{itemize}
+
+\section{Conclusion}
+Deep contextual encoding via transformer models achieved major improvements for semantic product ranking. Such methods generalize beyond mere string matching, handling synonymy and polysemy, and are robust to noisy or linguistically varied queries. Careful metric selection, aggressive cleaning, and query-preserving splits are crucial for reliable real-world deployment.
+
+\begin{thebibliography}{8}
+\bibitem{bert}
+Devlin, J., Chang, M. W., Lee, K., \& Toutanova, K.: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding. NAACL-HLT (2019)
+\bibitem{reimers}
+Reimers, N., Gurevych, I.: Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. EMNLP (2019)
+\bibitem{mikolov}
+Mikolov, T., Chen, K., Corrado, G., Dean, J.: Efficient Estimation of Word Representations in Vector Space. arXiv:1301.3781 (2013)
+\bibitem{ir}
+Manning, C., Raghavan, P., Schütze, H.: Introduction to Information Retrieval. Cambridge University Press (2008)
+\bibitem{esci}
+Amazon: ESCI Dataset. \\ \url{https://github.com/amazon-science/esci-data}
+\end{thebibliography}
+
+\end{document}
