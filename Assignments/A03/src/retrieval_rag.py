@@ -10,7 +10,8 @@ Usage examples:
 from pathlib import Path
 import os
 import json
-from typing import List, Dict
+from typing import List, Dict, Optional
+import textwrap
 
 from dotenv import load_dotenv
 _ = load_dotenv()
@@ -80,6 +81,45 @@ def _embed_query(query: str, model: str = EMB_MODEL):
     norm[norm == 0] = 1.0
     arr = arr / norm
     return arr
+
+
+# Few-shot examples for RAG prompting (short, focused)
+FEW_SHOT_EXAMPLES = [
+    {
+        'question': 'What is the mission of the university?',
+        'answer': 'The mission is to provide high-quality education and foster research and innovation. Cite: (1__Annual_Report_2023-24, page:3).',
+        'evidence': ['(1__Annual_Report_2023-24, page:3)']
+    },
+    {
+        'question': 'Summarize the financial highlights for 2023.',
+        'answer': 'Revenue grew by X% driven by Y; see (2__financials, page:5).',
+        'evidence': ['(2__financials, page:5)']
+    }
+]
+
+
+def _build_rag_prompt(context: str, query: str, few_shot: Optional[List[Dict]] = None):
+    """Build the system and user messages for a RAG-style ChatCompletion.
+
+    - `context` should be a concise assembly of image captions and text snippets with explicit citations.
+    - `few_shot` is an optional list of examples to include to teach the LLM the desired answer style.
+    Returns (system_message, user_message).
+    """
+    system = (
+        'You are a concise, factual assistant that answers questions using the provided evidence. '
+        'Always cite evidence inline as (PDF_NAME, page:N). If the information is not explicitly stated, synthesize a concise answer from the evidence and cite the pages used. '
+        'If the evidence contradicts itself, say so and list the sources. Do not invent facts.'
+    )
+    user_parts = []
+    if few_shot:
+        user_parts.append('Examples:')
+        for ex in few_shot:
+            user_parts.append(f"Q: {ex['question']}\nA: {ex['answer']}\nEvidence: {', '.join(ex.get('evidence',[]))}\n---")
+    user_parts.append('Context:')
+    user_parts.append(context)
+    user_parts.append(f"Question: {query}\n\nAnswer (concise, cite evidence):")
+    user_message = '\n\n'.join(user_parts)
+    return system, user_message
 
 
 def _embed_text_with_clip(texts: List[str], model_name: str = 'openai/clip-vit-base-patch32', device: str = None):
@@ -199,7 +239,7 @@ def image_search_image_to_image(image_path: str, k: int = 5, index_dir: str = IN
     return results
 
 
-def answer(query: str, k: int = 5, index_dir: str = INDEX_DIR, max_context_chars: int = 3000):
+def answer(query: str, k: int = 5, index_dir: str = INDEX_DIR, max_context_chars: int = 3000, model: Optional[str] = None, temperature: float = 0.0, max_tokens: int = 512, few_shot: Optional[List[Dict]] = None):
     # get top-k
     hits = search(query, k=k, index_dir=index_dir)
     # assemble context
@@ -214,25 +254,22 @@ def answer(query: str, k: int = 5, index_dir: str = INDEX_DIR, max_context_chars
     if len(context) > max_context_chars:
         context = context[:max_context_chars]
 
-    system = (
-        'You are a helpful assistant. Use the provided context to answer the user query. ' 
-        'If the answer is not in the context, be honest and say you cannot find it.'
-    )
-    prompt = f"Context:\n{context}\n\nUser question: {query}\n\nAnswer:" 
+    # build prompt
+    sys_msg, user_msg = _build_rag_prompt(context, query, few_shot=few_shot or FEW_SHOT_EXAMPLES)
 
     if openai is None:
         raise RuntimeError('openai not installed')
     openai.api_key = OPENAI_API_KEY
-    # Use ChatCompletion for generation
+    model_to_use = model or CHAT_MODEL
     try:
         resp = openai.ChatCompletion.create(
-            model=CHAT_MODEL,
+            model=model_to_use,
             messages=[
-                {"role": "system", "content": system},
-                {"role": "user", "content": prompt},
+                {"role": "system", "content": sys_msg},
+                {"role": "user", "content": user_msg},
             ],
-            max_tokens=512,
-            temperature=0.0,
+            max_tokens=max_tokens,
+            temperature=temperature,
         )
         txt = resp['choices'][0]['message']['content']
     except Exception as e:
@@ -280,7 +317,7 @@ def _get_image_caption_from_ocr(img_meta: Dict):
     return ''
 
 
-def multimodal_answer(query: str, k_text: int = 3, k_image: int = 3, index_dir: str = INDEX_DIR, include_image_captions: bool = True, rerank_with_llm: bool = False, max_context_chars: int = 4000):
+def multimodal_answer(query: str, k_text: int = 3, k_image: int = 3, index_dir: str = INDEX_DIR, include_image_captions: bool = True, rerank_with_llm: bool = False, max_context_chars: int = 4000, model: Optional[str] = None, temperature: float = 0.0, max_tokens: int = 512, few_shot: Optional[List[Dict]] = None):
     """Late-fusion multimodal answer: retrieve text chunks and images, assemble context, and ask the LLM to answer.
 
     Returns dict: {'answer': str, 'text_hits': [...], 'image_hits': [...]}.
@@ -302,7 +339,8 @@ def multimodal_answer(query: str, k_text: int = 3, k_image: int = 3, index_dir: 
         meta = im.get('meta', {})
         caption = ''
         if include_image_captions:
-            caption = _get_image_caption_from_ocr(meta)
+            # prefer caption stored in metadata (from BLIP or OCR preprocessing)
+            caption = meta.get('caption') or _get_image_caption_from_ocr(meta)
         src = f"({meta.get('pdf')}, page:{meta.get('page')})"
         image_parts.append({'src': src, 'caption': caption, 'path': meta.get('path'), 'score': im.get('score', 0.0)})
 
@@ -378,24 +416,21 @@ def multimodal_answer(query: str, k_text: int = 3, k_image: int = 3, index_dir: 
     if len(context) > max_context_chars:
         context = context[:max_context_chars]
 
-    system = (
-        'You are a helpful assistant. Use the provided multimodal context (image captions and text snippets) ' 
-        'to answer the user query. Cite evidence as (PDF, page). If the answer is not in the context, say so.'
-    )
-    prompt = f"Context:\n{context}\n\nUser question: {query}\n\nAnswer:" 
+    sys_msg, user_msg = _build_rag_prompt(context, query, few_shot=(few_shot or FEW_SHOT_EXAMPLES))
 
     if openai is None:
         raise RuntimeError('openai not installed')
     openai.api_key = OPENAI_API_KEY
+    model_to_use = model or CHAT_MODEL
     try:
         resp = openai.ChatCompletion.create(
-            model=CHAT_MODEL,
+            model=model_to_use,
             messages=[
-                {"role": "system", "content": system},
-                {"role": "user", "content": prompt},
+                {"role": "system", "content": sys_msg},
+                {"role": "user", "content": user_msg},
             ],
-            max_tokens=512,
-            temperature=0.0,
+            max_tokens=max_tokens,
+            temperature=temperature,
         )
         answer_text = resp['choices'][0]['message']['content']
     except Exception as e:
@@ -413,6 +448,9 @@ if __name__ == '__main__':
     parser.add_argument('--index-dir', default=INDEX_DIR)
     parser.add_argument('--image-text', action='store_true', help='Run text->image search (CLIP text encoder)')
     parser.add_argument('--image-query-image', type=str, default=None, help='Path to an image file to run image->image search')
+    parser.add_argument('--chat-model', type=str, default=None, help='Override chat model for LLM calls')
+    parser.add_argument('--temperature', type=float, default=0.0, help='Temperature for LLM calls')
+    parser.add_argument('--max-tokens', type=int, default=512, help='Max tokens for LLM responses')
     args = parser.parse_args()
     # Validate combinations: make --query optional overall, but required for text-based searches
     if args.image_text and not args.query:
@@ -435,9 +473,8 @@ if __name__ == '__main__':
             m = it['meta']
             print(f"score={it['score']:.4f} pdf={m.get('pdf')} page={m.get('page')} path={m.get('path')}")
         raise SystemExit(0)
-
     if args.answer:
-        out = answer(args.query, k=args.k, index_dir=args.index_dir)
+        out = answer(args.query, k=args.k, index_dir=args.index_dir, model=args.chat_model, temperature=args.temperature, max_tokens=args.max_tokens)
         print('\n=== Answer ===\n')
         print(out['answer'])
         print('\n=== Retrieved ===\n')
